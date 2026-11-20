@@ -1,0 +1,6 @@
+meeting microservice running on http://localhost:8093
+Swagger UI: http://localhost:8093/swagger-ui
+registered with eureka:  MEETING/localhost:meeting:8093
+MEETING registered in Eureka (instance port 8093)
+Shutting down: unregistering from Eureka...
+de-registered with eureka: MEETING/localhost:meeting:8093

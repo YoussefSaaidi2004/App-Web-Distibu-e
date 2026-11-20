@@ -1,0 +1,17 @@
+20:20:03 stand-in registry listening on :8761 (TEST HARNESS, not Spring Eureka)
+20:20:05 REGISTER   MEETING       instanceId=localhost:meeting:8083  port=8083
+20:20:05 REGISTER   MEETING       instanceId=localhost:meeting:8093  port=8093
+20:20:05 REGISTER   NOTIFICATION  instanceId=localhost:notification:8084  port=8084
+20:20:05 REGISTER   NOTIFICATION  instanceId=localhost:notification:8094  port=8094
+20:20:35 HEARTBEAT  MEETING       instanceId=localhost:meeting:8093
+20:20:35 HEARTBEAT  MEETING       instanceId=localhost:meeting:8083
+20:20:35 HEARTBEAT  NOTIFICATION  instanceId=localhost:notification:8084
+20:20:35 HEARTBEAT  NOTIFICATION  instanceId=localhost:notification:8094
+20:21:05 HEARTBEAT  MEETING       instanceId=localhost:meeting:8093
+20:21:05 HEARTBEAT  MEETING       instanceId=localhost:meeting:8083
+20:21:05 HEARTBEAT  NOTIFICATION  instanceId=localhost:notification:8084
+20:21:05 HEARTBEAT  NOTIFICATION  instanceId=localhost:notification:8094
+20:21:07 UNREGISTER MEETING       instanceId=localhost:meeting:8093
+20:21:35 HEARTBEAT  MEETING       instanceId=localhost:meeting:8083
+20:21:36 HEARTBEAT  NOTIFICATION  instanceId=localhost:notification:8094
+20:21:36 HEARTBEAT  NOTIFICATION  instanceId=localhost:notification:8084
