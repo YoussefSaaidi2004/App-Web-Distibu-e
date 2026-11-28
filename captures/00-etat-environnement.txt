@@ -1,0 +1,12 @@
+Etat vérifié le 28 novembre 2026
+
+Java: détecté
+Maven: installé localement via Scoop
+Docker: absent
+RabbitMQ: absent
+MySQL: absent
+Port 5672: fermé
+Port 15672: fermé
+Port 3306: fermé
+
+Résultat: aucune capture réelle de RabbitMQ, des consoles, des services démarrés ou des appels HTTP.

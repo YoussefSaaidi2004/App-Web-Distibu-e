@@ -2,14 +2,18 @@ package com.awd.candidat.service;
 
 import com.awd.candidat.dto.CandidateRequest;
 import com.awd.candidat.dto.CandidateResponse;
+import com.awd.candidat.dto.JobDTO;
+import com.awd.candidat.client.JobClient;
 import com.awd.candidat.entity.Address;
 import com.awd.candidat.entity.Candidate;
 import com.awd.candidat.exception.ConflictException;
+import com.awd.candidat.exception.JobServiceUnavailableException;
 import com.awd.candidat.exception.ResourceNotFoundException;
 import com.awd.candidat.mapper.CandidatMapper;
 import com.awd.candidat.repository.CandidateRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import feign.FeignException;
 
 import java.util.List;
 
@@ -19,10 +23,12 @@ public class CandidateService {
 
     private final CandidateRepository candidateRepository;
     private final AddressService addressService;
+    private final JobClient jobClient;
 
-    public CandidateService(CandidateRepository candidateRepository, AddressService addressService) {
+    public CandidateService(CandidateRepository candidateRepository, AddressService addressService, JobClient jobClient) {
         this.candidateRepository = candidateRepository;
         this.addressService = addressService;
+        this.jobClient = jobClient;
     }
 
     @Transactional(readOnly = true)
@@ -85,6 +91,54 @@ public class CandidateService {
         Candidate candidate = getCandidate(candidateId);
         candidate.setAddress(null);
         return CandidatMapper.toResponse(candidateRepository.saveAndFlush(candidate));
+    }
+
+    @Transactional(readOnly = true)
+    public List<JobDTO> getJobs() {
+        try {
+            return jobClient.findAll();
+        } catch (FeignException ex) {
+            throwUnavailableIfDown(ex);
+            throw ex;
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public JobDTO getJobById(Long id) {
+        try {
+            return jobClient.findById(id);
+        } catch (FeignException.NotFound ex) {
+            throw ex;
+        } catch (FeignException ex) {
+            throwUnavailableIfDown(ex);
+            throw ex;
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public List<JobDTO> getFavoriteJobs(Long candidateId) {
+        Candidate candidate = getCandidate(candidateId);
+        try {
+            return candidate.getFavoriteJobs().stream()
+                    .map(jobClient::findById)
+                    .toList();
+        } catch (FeignException ex) {
+            throwUnavailableIfDown(ex);
+            throw ex;
+        }
+    }
+
+    @Transactional
+    public void saveFavoriteJob(Long candidateId, Long jobId) {
+        Candidate candidate = getCandidate(candidateId);
+        candidate.getFavoriteJobs().add(jobId);
+        candidateRepository.save(candidate);
+    }
+
+    private void throwUnavailableIfDown(FeignException ex) {
+        if (ex instanceof feign.RetryableException || ex.status() >= 500 || ex.status() == -1) {
+            throw new JobServiceUnavailableException();
+        }
     }
 
     private Candidate getCandidate(Long id) {

@@ -306,6 +306,63 @@ Les captures du dossier fourni ne montrent pas encore les réponses réelles des
 
 Ne pas utiliser de captures simulées pour ces résultats : les valeurs des métriques et les statuts dépendent de l'exécution réelle.
 
+## 8. RabbitMQ et OpenFeign
+
+### 8.1 RabbitMQ
+
+Ordre de démarrage : RabbitMQ, Eureka, Candidat, puis Job.
+
+```bash
+docker compose up -d
+```
+
+L'interface de gestion est disponible sur <http://localhost:15672> avec `guest` / `guest`.
+
+Lors de la création d'un Job via `POST /api/jobs`, Job affiche :
+
+```text
+Notification envoyée à RabbitMQ : Nouvelle offre disponible : <nom du job>
+```
+
+Candidat affiche :
+
+```text
+===========================
+    NOUVELLE NOTIFICATION
+===========================
+Nouvelle offre disponible : <nom du job>
+===========================
+```
+
+La queue est déclarée par Candidat avec le nom durable `jobQueue`.
+
+### 8.2 OpenFeign
+
+Feign utilise directement `http://localhost:8082` pour appeler les routes réelles du JobController :
+
+- `GET /api/jobs`
+- `GET /api/jobs/{id}`
+
+Depuis Candidat :
+
+```text
+GET  /api/candidates/jobs
+GET  /api/candidates/jobs/{id}
+GET  /api/candidates/{id}/favorite-jobs
+POST /api/candidates/{id}/favorite-jobs/{jobId}
+```
+
+Le préfixe historique `/mic1/candidates` est conservé comme alias.
+
+### 8.3 Résultats vérifiés
+
+- Candidat : compilation Maven réussie.
+- Candidat : 9 tests réussis.
+- Job : compilation Maven réussie.
+- Job : 7 tests réussis.
+- Docker, RabbitMQ, MySQL, les ports 5672/15672/3306 et les applications en fonctionnement n'étaient pas disponibles dans cet environnement.
+- Les captures RabbitMQ, Swagger/Postman, consoles et démarrages réels ne sont donc pas inventées.
+
 ## 8. Structure utile du dépôt
 
 ```text

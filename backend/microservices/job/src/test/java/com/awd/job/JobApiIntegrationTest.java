@@ -3,20 +3,56 @@ package com.awd.job;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-
 /** Runs against in-memory H2 (see src/test/resources/application.properties), no MySQL needed. */
 @SpringBootTest
 @AutoConfigureMockMvc
+@Import(JobApiIntegrationTest.RabbitTemplateTestConfig.class)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 class JobApiIntegrationTest {
+
+    @TestConfiguration
+    static class RabbitTemplateTestConfig {
+        @Bean
+        @Primary
+        RecordingRabbitTemplate rabbitTemplate() {
+            return new RecordingRabbitTemplate();
+        }
+    }
+
+    static class RecordingRabbitTemplate extends RabbitTemplate {
+        private String routingKey;
+        private Object message;
+
+        RecordingRabbitTemplate() {
+            super(new CachingConnectionFactory("localhost"));
+        }
+
+        @Override
+        public void convertAndSend(String routingKey, Object message) {
+            this.routingKey = routingKey;
+            this.message = message;
+        }
+
+        String routingKey() { return routingKey; }
+        Object message() { return message; }
+    }
+
+    @Autowired
+    private RecordingRabbitTemplate rabbitTemplate;
 
     @Autowired
     private MockMvc mvc;
@@ -24,7 +60,7 @@ class JobApiIntegrationTest {
     @Autowired
     private ObjectMapper mapper;
 
-    private long post(String url, String body) throws Exception {
+    private long postJson(String url, String body) throws Exception {
         String json = mvc.perform(post(url).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
@@ -32,11 +68,11 @@ class JobApiIntegrationTest {
     }
 
     private long category(String name) throws Exception {
-        return post("/api/categories", "{\"name\":\"" + name + "\",\"description\":\"desc\"}");
+        return postJson("/api/categories", "{\"name\":\"" + name + "\",\"description\":\"desc\"}");
     }
 
     private long job(String name, boolean available, String date, long categoryId) throws Exception {
-        return post("/api/jobs", """
+        return postJson("/api/jobs", """
                 {"name":"%s","description":"d","available":%s,"date":"%s","categoryId":%d}
                 """.formatted(name, available, date, categoryId));
     }
@@ -45,6 +81,10 @@ class JobApiIntegrationTest {
     void createJobAndReadItWithItsCategory() throws Exception {
         long cat = category("Software Development");
         long id = job("Java Developer", true, "2026-09-01", cat);
+
+        org.junit.jupiter.api.Assertions.assertEquals("jobQueue", rabbitTemplate.routingKey());
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "Nouvelle offre disponible : Java Developer", rabbitTemplate.message());
 
         mvc.perform(get("/api/jobs/" + id))
                 .andExpect(status().isOk())
