@@ -3,13 +3,14 @@
 **Architecture Web Distribuée — ESPRIT, année universitaire 2026–2027**  
 **Équipe :** _(ajouter les noms des membres)_
 
-Ce dépôt regroupe les microservices utilisés pour l'atelier d'observabilité : Candidat, Job, Candidature, Meeting et Notification, ainsi que le serveur Eureka.
+Ce dépôt regroupe les microservices utilisés pour l'atelier d'observabilité : Candidat, Job, Candidature, Meeting et Notification, ainsi que le serveur Eureka et la Gateway.
 
 ## 1. Architecture et ports
 
 | Microservice | Technologie | Port | Supervision |
 |---|---|---:|---|
 | Eureka Server | Spring Boot / Eureka | 8761 | Dashboard du registre |
+| Gateway | Spring Boot WebFlux / Spring Cloud Gateway | 8093 | Routage Eureka protégé par JWT Keycloak |
 | Candidat | Spring Boot, H2 | 8081 | Actuator : health, info, metrics, loggers |
 | Job | Spring Boot, MySQL | 8082 | Actuator + indicateur personnalisé `jobDatabase` |
 | Candidature | Spring Boot | 8085 | Actuator : health, info, metrics, loggers |
@@ -55,6 +56,17 @@ mvn spring-boot:run
 
 Pour Job, importer au préalable le script `backend/microservices/job/database/job_db.sql` dans MySQL si la base et les tables ne sont pas encore créées. Vérifier ensuite les paramètres de connexion dans `job/src/main/resources/application.properties`.
 
+### Gateway (Keycloak et routage Eureka)
+
+Démarrer Eureka et Keycloak (realm `JobBoardKeycloack` sur le port 8080), puis lancer la Gateway :
+
+```bash
+cd backend/microservices/gateway
+mvn spring-boot:run
+```
+
+Les services enregistrés dans Eureka sont accessibles sous `/service-id/**` (par exemple `/candidat/**`). Les requêtes autres que `/eureka/**` doivent inclure un jeton Bearer JWT émis par le realm Keycloak configuré.
+
 ### Meeting (Node.js)
 
 ```bash
@@ -63,14 +75,14 @@ npm install
 npm start
 ```
 
-Pour démarrer une deuxième instance sur le port 8093 :
+Pour démarrer une deuxième instance sur le port 8095 :
 
 ```bash
 # Linux / macOS
-PORT=8093 npm start
+PORT=8095 npm start
 
 # Windows PowerShell
-$env:PORT=8093; npm start
+$env:PORT=8095; npm start
 ```
 
 ### Notification (Python / FastAPI)
