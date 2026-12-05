@@ -40,4 +40,4 @@ Use `raise HTTPException(status_code=404, detail="Notification 5 not found")` fo
 - [ ] Move the data code into `app/services/notification_service.py`.
 - [ ] Validate `recipient`: a valid email for `EMAIL`, digits only for `SMS`.
 - [ ] Before creating, check that the candidate exists by calling the candidat microservice
-      (`GET http://localhost:8081/api/candidates/{id}`) with `httpx`.
+      (`GET http://localhost:8088/api/candidates/{id}`) with `httpx`.

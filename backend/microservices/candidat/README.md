@@ -1,4 +1,4 @@
-# candidat microservice
+# candidat-service microservice
 
 Spring Boot 3.5 / Java 17 service exposing a REST API for **Candidate** and **Address**
 (one-to-one: `candidate.address_id -> address.id`, unique), with H2 and Swagger.
@@ -7,10 +7,11 @@ Spring Boot 3.5 / Java 17 service exposing a REST API for **Candidate** and **Ad
 ```bash
 mvn spring-boot:run
 ```
-- Swagger UI: http://localhost:8081/swagger-ui.html
-- OpenAPI JSON: http://localhost:8081/v3/api-docs
-- H2 console: http://localhost:8081/h2 (user `Badia`, empty password; the JDBC URL is printed in the startup log
+- Swagger UI: http://localhost:8088/swagger-ui.html
+- OpenAPI JSON: http://localhost:8088/v3/api-docs
+- H2 console: http://localhost:8088/h2 (user `Badia`, empty password; the JDBC URL is printed in the startup log
   because `spring.datasource.url` is commented out. Uncomment it or set `jdbc:h2:mem:candidat` for a fixed URL.)
+- API endpoints require a Keycloak-issued Bearer JWT; `/actuator/**` remains public.
 
 ## Endpoints
 | Method | Path | Description |
@@ -43,7 +44,7 @@ POST /api/candidates
 
 ## Structure
 ```
-com.awd.candidat
+com.esprit.microservice.candidat
 ├── config       OpenApiConfig (Swagger info)
 ├── controller   CandidateController, AddressController
 ├── dto          request/response records with validation + @Schema

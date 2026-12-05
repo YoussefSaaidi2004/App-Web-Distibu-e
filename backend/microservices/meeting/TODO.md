@@ -36,4 +36,4 @@ Errors must use the same JSON shape as the 404 handler: `{ "status", "error", "m
 - [ ] Refuse two meetings for the same candidate at the same date (409 Conflict).
 - [ ] Move the data code into a `src/services/meeting.service.js` layer.
 - [ ] Check that the candidate exists by calling the candidat microservice
-      (`GET http://localhost:8081/api/candidates/{id}`) with `fetch`.
+      (`GET http://localhost:8088/api/candidates/{id}`) with `fetch`.

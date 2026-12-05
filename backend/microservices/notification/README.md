@@ -24,7 +24,7 @@ python -m uvicorn app.main:app --reload --port 8084   # or: python -m app.main
 - OpenAPI JSON: http://localhost:8084/v3/api-docs
 - ReDoc: http://localhost:8084/redoc
 
-Port `8084` (candidat = 8081, job = 8082, meeting = 8083).
+Port `8084` (candidat = 8088, job = 8082, meeting = 8083).
 
 ## Endpoint
 | Method | Path | Response |

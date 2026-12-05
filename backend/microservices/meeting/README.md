@@ -14,7 +14,7 @@ npm start          # or: npm run dev  (auto-restart on changes)
 - Info: http://localhost:8083/info
 - OpenAPI JSON: http://localhost:8083/v3/api-docs
 
-Port: `8083` by default (candidat = 8081, job = 8082). Change with `PORT=9000 npm start`.
+Port: `8083` by default (candidat = 8088, job = 8082). Change with `PORT=9000 npm start`.
 
 ## Endpoint
 | Method | Path | Response |

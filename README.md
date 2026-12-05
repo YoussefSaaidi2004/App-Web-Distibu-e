@@ -11,7 +11,7 @@ Ce dépôt regroupe les microservices utilisés pour l'atelier d'observabilité 
 |---|---|---:|---|
 | Eureka Server | Spring Boot / Eureka | 8761 | Dashboard du registre |
 | Gateway | Spring Boot WebFlux / Spring Cloud Gateway | 8093 | Routage Eureka protégé par JWT Keycloak |
-| Candidat | Spring Boot, H2 | 8081 | Actuator : health, info, metrics, loggers |
+| Candidat | Spring Boot, H2 | 8088 | Actuator : health, info, metrics, loggers |
 | Job | Spring Boot, MySQL | 8082 | Actuator + indicateur personnalisé `jobDatabase` |
 | Candidature | Spring Boot | 8085 | Actuator : health, info, metrics, loggers |
 | Meeting | Node.js / Express | 8083 | Routes `/health` et `/info` déclarées dans Eureka |
@@ -65,7 +65,7 @@ cd backend/microservices/gateway
 mvn spring-boot:run
 ```
 
-Les services enregistrés dans Eureka sont accessibles sous `/service-id/**` (par exemple `/candidat/**`). Les requêtes autres que `/eureka/**` doivent inclure un jeton Bearer JWT émis par le realm Keycloak configuré.
+Les services enregistrés dans Eureka sont accessibles sous `/service-id/**` (vérifier le service-id dans Eureka). Les requêtes autres que `/eureka/**` doivent inclure un jeton Bearer JWT émis par le realm Keycloak configuré.
 
 ### Meeting (Node.js)
 
@@ -118,11 +118,11 @@ Les projets Candidat, Job et Candidature exposent les endpoints suivants :
 | Endpoint | Utilité | Exemple |
 |---|---|---|
 | `/actuator/health` | État global et état des composants | `http://localhost:8082/actuator/health` |
-| `/actuator/info` | Métadonnées du microservice | `http://localhost:8081/actuator/info` |
-| `/actuator/metrics` | Liste des métriques disponibles | `http://localhost:8081/actuator/metrics` |
-| `/actuator/metrics/jvm.memory.used` | Mémoire JVM utilisée | `http://localhost:8081/actuator/metrics/jvm.memory.used` |
-| `/actuator/metrics/http.server.requests` | Mesures des requêtes HTTP | `http://localhost:8081/actuator/metrics/http.server.requests` |
-| `/actuator/loggers` | Configuration des niveaux de logs | `http://localhost:8081/actuator/loggers` |
+| `/actuator/info` | Métadonnées du microservice | `http://localhost:8088/actuator/info` |
+| `/actuator/metrics` | Liste des métriques disponibles | `http://localhost:8088/actuator/metrics` |
+| `/actuator/metrics/jvm.memory.used` | Mémoire JVM utilisée | `http://localhost:8088/actuator/metrics/jvm.memory.used` |
+| `/actuator/metrics/http.server.requests` | Mesures des requêtes HTTP | `http://localhost:8088/actuator/metrics/http.server.requests` |
+| `/actuator/loggers` | Configuration des niveaux de logs | `http://localhost:8088/actuator/loggers` |
 
 ### Test de santé et panne MySQL
 
@@ -142,8 +142,8 @@ Les valeurs affichées dans `/actuator/info` sont définies par les propriétés
 Effectuer plusieurs appels aux endpoints REST de Candidat, puis consulter :
 
 ```text
-http://localhost:8081/actuator/metrics/http.server.requests
-http://localhost:8081/actuator/metrics/http.server.requests?tag=status:200
+http://localhost:8088/actuator/metrics/http.server.requests
+http://localhost:8088/actuator/metrics/http.server.requests?tag=status:200
 ```
 
 Dans la réponse JSON :
@@ -158,7 +158,7 @@ Dans la réponse JSON :
 Exemple pour activer temporairement le niveau `DEBUG` sur les classes du service Candidat :
 
 ```bash
-curl -X POST "http://localhost:8081/actuator/loggers/com.awd.candidat" \
+curl -X POST "http://localhost:8088/actuator/loggers/com.esprit.microservice.candidat" \
   -H "Content-Type: application/json" \
   -d '{"configuredLevel":"DEBUG"}'
 ```
@@ -166,13 +166,13 @@ curl -X POST "http://localhost:8081/actuator/loggers/com.awd.candidat" \
 Consulter le niveau :
 
 ```text
-http://localhost:8081/actuator/loggers/com.awd.candidat
+http://localhost:8088/actuator/loggers/com.esprit.microservice.candidat
 ```
 
 Réinitialiser le niveau pour revenir à la configuration héritée :
 
 ```bash
-curl -X POST "http://localhost:8081/actuator/loggers/com.awd.candidat" \
+curl -X POST "http://localhost:8088/actuator/loggers/com.esprit.microservice.candidat" \
   -H "Content-Type: application/json" \
   -d '{"configuredLevel":null}'
 ```
@@ -313,7 +313,7 @@ Les captures du dossier fourni ne montrent pas encore les réponses réelles des
 - Dashboard Eureka montrant le passage de Job à `DOWN`, puis son retour à `UP`.
 - `GET /actuator/info` sur Candidat.
 - `GET /actuator/metrics/http.server.requests` après plusieurs requêtes, en faisant apparaître `COUNT` et `MAX`.
-- `GET /actuator/loggers/com.awd.candidat` avant et après le changement du niveau de logs.
+- `GET /actuator/loggers/com.esprit.microservice.candidat` avant et après le changement du niveau de logs.
 - `GET /health` et `GET /info` pour Meeting et Notification.
 
 Ne pas utiliser de captures simulées pour ces résultats : les valeurs des métriques et les statuts dépendent de l'exécution réelle.
